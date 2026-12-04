@@ -251,5 +251,13 @@
   "colStudentNameId": "Student name & ID",
   "colDistance": "Distance (m)",
   "colQuizScore": "Quiz score",
-  "colMockFlag": "Mock-location flag"
+  "colMockFlag": "Mock-location flag",
+  "universityOrStaffId": "University or staff ID",
+  "activateAccount": "Activate account",
+  "activateYourAccount": "Activate your account",
+  "activateSubtitle": "Enter the ID registered by your university.",
+  "errorInvalidId": "Enter a valid ID",
+  "resetPasswordSubtitle": "Enter your ID and we'll send a reset link to the email you registered.",
+  "sendResetLink": "Send reset link",
+  "errorIdNotFound": "No account found with this ID"
 }
