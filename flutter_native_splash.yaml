@@ -1,0 +1,10 @@
+flutter_native_splash:
+  color: "#2563EB"
+  image: assets/images/logo splash.png
+  branding: assets/images/ClassTrack.png
+  branding_mode: bottom
+  branding_bottom_padding: 48
+  android_12:
+    image: assets/images/logo splash.png
+  android: true
+  ios: true
