@@ -3,13 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'colors_manager.dart';
-
-/// ClassTrack light theme (no dark mode).
-/// Tokens come from the Figma file: Inter font, primary #2563EB,
-/// radius 12 (inputs) / 14 (buttons) / 16 (cards) / 24 (bottom sheet),
-/// buttons 52 high, bottom nav with labels.
-///
-/// Use ScreenUtilInit(designSize: Size(390, 844)) so .sp/.h/.w/.r match Figma.
 abstract class AppTheme {
 
   static OutlineInputBorder _border(Color color, [double width = 1]) =>
@@ -17,7 +10,6 @@ abstract class AppTheme {
         borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: color, width: width),
       );
-
   static ThemeData get theme => ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,

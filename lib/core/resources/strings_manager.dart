@@ -287,4 +287,12 @@ abstract final class StringsManager {
   static String get colDistance => 'colDistance'.tr();
   static String get colQuizScore => 'colQuizScore'.tr();
   static String get colMockFlag => 'colMockFlag'.tr();
+  static String get universityOrStaffId => 'universityOrStaffId'.tr();
+  static String get activateAccount => 'activateAccount'.tr();
+  static String get activateYourAccount => 'activateYourAccount'.tr();
+  static String get activateSubtitle => 'activateSubtitle'.tr();
+  static String get errorInvalidId => 'errorInvalidId'.tr();
+  static String get resetPasswordSubtitle => 'resetPasswordSubtitle'.tr();
+  static String get sendResetLink => 'sendResetLink'.tr();
+  static String get errorIdNotFound => 'errorIdNotFound'.tr();
 }

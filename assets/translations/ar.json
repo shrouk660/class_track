@@ -251,5 +251,13 @@
   "colStudentNameId": "اسم الطالب ورقمه",
   "colDistance": "المسافة (م)",
   "colQuizScore": "درجة الاختبار",
-  "colMockFlag": "علامة الموقع المزيف"
+  "colMockFlag": "علامة الموقع المزيف",
+  "universityOrStaffId": "الرقم الجامعي أو الوظيفي",
+  "activateAccount": "تفعيل الحساب",
+  "activateYourAccount": "فعّل حسابك",
+  "activateSubtitle": "أدخل الرقم المسجل لدى جامعتك.",
+  "errorInvalidId": "أدخل رقماً صحيحاً",
+  "resetPasswordSubtitle": "أدخل رقمك وسنرسل رابط إعادة التعيين إلى البريد الذي سجلته.",
+  "sendResetLink": "إرسال رابط إعادة التعيين",
+  "errorIdNotFound": "لا يوجد حساب بهذا الرقم"
 }
