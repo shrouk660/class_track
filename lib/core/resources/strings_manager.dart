@@ -295,4 +295,8 @@ abstract final class StringsManager {
   static String get resetPasswordSubtitle => 'resetPasswordSubtitle'.tr();
   static String get sendResetLink => 'sendResetLink'.tr();
   static String get errorIdNotFound => 'errorIdNotFound'.tr();
+  static String get errorIdNotRegistered => 'errorIdNotRegistered'.tr();
+  static String get errorIdAlreadyActivated => 'errorIdAlreadyActivated'.tr();
+  static String get errorIdNotActivated => 'errorIdNotActivated'.tr();
+  static String get errorGeneric => 'errorGeneric'.tr();
 }

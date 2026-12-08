@@ -1,6 +1,9 @@
 import 'package:class_track/core/resources/strings_manager.dart';
+import 'package:class_track/ui/auth/view_model/auth_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../view_model/auth_state.dart';
 import '../widget/auth_back_button.dart';
 import '../widget/auth_bottom_link.dart';
 import '../widget/auth_text_field.dart';
@@ -20,20 +23,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
 
-  bool _loading = false;
-  String? _error;
-  String? _success;
-
   @override
   void dispose() {
     _id.dispose();
     super.dispose();
   }
-  void _submit() {
+
+  void _onSend(BuildContext context) {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
-    // TODO: context.read<AuthCubit>().sendResetLink(_id.text.trim());
+    context.read<AuthCubit>().sendResetLink(_id.text.trim());
   }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -42,61 +43,87 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         title: Text(StringsManager.resetPassword),
         leading: const AuthBackButton(),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 18.w),
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.only(top: 12.h, bottom: 16.h),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(StringsManager.resetPassword,
-                            style: text.titleLarge),
-                        SizedBox(height: 4.h),
-                        Text(StringsManager.resetPasswordSubtitle,
-                            style: text.bodySmall),
-                        SizedBox(height: 20.h),
-                        if (_error != null) ...[
-                          ErrorBanner(message: _error!),
-                          SizedBox(height: 16.h),
-                        ],
-                        if (_success != null) ...[
-                          SuccessBanner(message: _success!),
-                          SizedBox(height: 16.h),
-                        ],
-                        AuthTextField(
-                          label: StringsManager.universityOrStaffId,
-                          controller: _id,
-                          hasError: _error != null,
-                          textInputAction: TextInputAction.done,
-                          validator: Validators.universityId,
-                          onSubmitted: (_) => _submit(),
+      body: BlocBuilder<AuthCubit, AuthState>(
+        builder: (context, state) {
+          bool loading = false;
+          String? error;
+          String? success;
+          switch (state) {
+            case AuthInitial():
+              {}
+            case AuthLoading():
+              {
+                loading = true;
+              }
+            case AuthError():
+              {
+                error = state.message;
+              }
+            case AuthSuccess():
+              {}
+            case AuthResetEmailSent():
+              {
+                success = StringsManager.resetEmailSent;
+              }
+          }
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 18.w),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.only(top: 12.h, bottom: 16.h),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(StringsManager.resetPassword,
+                                style: text.titleLarge),
+                            SizedBox(height: 4.h),
+                            Text(StringsManager.resetPasswordSubtitle,
+                                style: text.bodySmall),
+                            SizedBox(height: 20.h),
+                            if (error != null) ...[
+                              ErrorBanner(message: error),
+                              SizedBox(height: 16.h),
+                            ],
+                            if (success != null) ...[
+                              SuccessBanner(message: success),
+                              SizedBox(height: 16.h),
+                            ],
+                            AuthTextField(
+                              label: StringsManager.universityOrStaffId,
+                              controller: _id,
+                              hasError: error != null,
+                              textInputAction: TextInputAction.done,
+                              validator: Validators.universityId,
+                              onSubmitted: (_) => _onSend(context),
+                            ),
+                            SizedBox(height: 20.h),
+                            ElevatedButton(
+                              onPressed:
+                              loading ? null : () => _onSend(context),
+                              child: ButtonChild(
+                                  text: StringsManager.sendResetLink,
+                                  loading: loading),
+                            ),
+                          ],
                         ),
-                        SizedBox(height: 20.h),
-                        ElevatedButton(
-                          onPressed: _loading ? null : _submit,
-                          child: ButtonChild(
-                              text: StringsManager.sendResetLink,
-                              loading: _loading),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                  AuthBottomLink(
+                    text: StringsManager.alreadyHaveAccount,
+                    action: StringsManager.login,
+                    onTap: () => Navigator.maybePop(context),
+                  ),
+                ],
               ),
-              AuthBottomLink(
-                text: StringsManager.alreadyHaveAccount,
-                action: StringsManager.login,
-                onTap: () => Navigator.maybePop(context),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
