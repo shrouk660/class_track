@@ -259,5 +259,19 @@
   "errorInvalidId": "Enter a valid ID",
   "resetPasswordSubtitle": "Enter your ID and we'll send a reset link to the email you registered.",
   "sendResetLink": "Send reset link",
-  "errorIdNotFound": "No account found with this ID"
+  "errorIdNotFound": "No account found with this ID",
+  "universityOrStaffId": "University or staff ID",
+  "activateAccount": "Activate account",
+  "activateYourAccount": "Activate your account",
+  "activateSubtitle": "Enter the ID registered by your university.",
+  "errorInvalidId": "Enter a valid ID",
+  "resetPasswordSubtitle": "Enter your ID and we'll send a reset link to the email you registered.",
+  "sendResetLink": "Send reset link",
+  "errorIdNotFound": "No account found with this ID",
+  "errorIdNotRegistered": "This ID is not registered by your university",
+  "errorIdAlreadyActivated": "This ID is already activated",
+  "errorIdNotActivated": "This ID is not activated yet",
+  "errorEmailInUse": "This email is already in use",
+  "errorNetwork": "No internet connection",
+  "errorGeneric": "Something went wrong. Please try again"
 }
