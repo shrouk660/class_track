@@ -273,5 +273,8 @@
   "errorIdNotActivated": "هذا الرقم لم يتم تفعيله بعد",
   "errorEmailInUse": "هذا البريد مستخدم بالفعل",
   "errorNetwork": "لا يوجد اتصال بالإنترنت",
-  "errorGeneric": "حدث خطأ، حاول مرة أخرى"
+  "errorGeneric": "حدث خطأ، حاول مرة أخرى",
+  "permissionAllowed": "مسموح",
+  "permissionDenied": "غير مسموح",
+  "chooseLanguage": "اختر اللغة"
 }

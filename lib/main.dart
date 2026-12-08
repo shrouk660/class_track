@@ -3,6 +3,7 @@ import 'package:class_track/ui/auth/login/screen/login_screen.dart';
 import 'package:class_track/ui/auth/register/screen/register_screen.dart';
 import 'package:class_track/ui/auth/view_model/auth_cubit.dart';
 import 'package:class_track/ui/home/student/screen/home_student_screen.dart';
+import 'package:class_track/ui/home/student/view_model/student_home_cubit.dart';
 import 'package:class_track/ui/home/teacher/screen/home_teacher_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -67,7 +68,10 @@ class MyApp extends StatelessWidget {
               create: (_) => AuthCubit(),
               child: const ForgotPasswordScreen(),
             ),
-            RoutesManager.studentHome: (context) => const HomeStudentScreen(),
+            RoutesManager.studentHome: (context) => BlocProvider(
+              create: (_) => StudentHomeCubit()..loadUser(),
+              child: const HomeStudentScreen(),
+            ),
             RoutesManager.teacherHome: (context) => const HomeTeacherScreen(),
           },
           initialRoute: FirebaseAuth.instance.currentUser == null
