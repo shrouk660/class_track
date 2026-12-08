@@ -299,4 +299,8 @@ abstract final class StringsManager {
   static String get errorIdAlreadyActivated => 'errorIdAlreadyActivated'.tr();
   static String get errorIdNotActivated => 'errorIdNotActivated'.tr();
   static String get errorGeneric => 'errorGeneric'.tr();
+  static String get permissionAllowed => 'permissionAllowed'.tr();
+  static String get permissionDenied => 'permissionDenied'.tr();
+  static String get chooseLanguage => 'chooseLanguage'.tr();
+
 }

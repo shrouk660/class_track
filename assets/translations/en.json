@@ -273,5 +273,8 @@
   "errorIdNotActivated": "This ID is not activated yet",
   "errorEmailInUse": "This email is already in use",
   "errorNetwork": "No internet connection",
-  "errorGeneric": "Something went wrong. Please try again"
+  "errorGeneric": "Something went wrong. Please try again",
+  "permissionAllowed": "Allowed",
+  "permissionDenied": "Not allowed",
+  "chooseLanguage": "Choose language"
 }
