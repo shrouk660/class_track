@@ -1,0 +1,237 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------- helpers
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function classPath(classId) {
+      return /databases/$(database)/documents/classes/$(classId);
+    }
+
+    function sessionPath(sessionId) {
+      return /databases/$(database)/documents/attendance_sessions/$(sessionId);
+    }
+    function isTeacher() {
+      return signedIn()
+        && get(userPath(request.auth.uid)).data.role == 'teacher';
+    }
+    function isTeacherOf(classId) {
+      return signedIn()
+        && get(classPath(classId)).data.teacherId == request.auth.uid;
+    }
+    function isEnrolled(classId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/enrollments/$(classId + '_' + request.auth.uid));
+    }
+    function allowedPath(studentId) {
+      return /databases/$(database)/documents/allowed_users/$(studentId);
+    }
+    function recordSessionDoc(sessionId) {
+      return get(sessionPath(sessionId));
+    }
+    function recordExpectedStatus(sessionId, lat, lng, mock) {
+      let session = recordSessionDoc(sessionId).data;
+      return (session.detectMock && mock)
+        ? 'rejected'
+        : (latlng.value(lat, lng).distance(latlng.value(session.latitude, session.longitude)) <= session.radiusMeters
+            ? 'present'
+            : 'rejected');
+    }
+
+    // -------------------------------------------------- allowed users
+    match /allowed_users/{studentId} {
+      allow get: if true;
+      allow list: if false;
+      // Activation writes four fields, on the student's own document, once.
+      allow update: if signedIn()
+        && resource.data.activated == false
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['activated', 'email', 'uid', 'name']);
+      allow create, delete: if false;
+    }
+
+    // ----------------------------------------------------------- users
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'id', 'name', 'email', 'role'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && getAfter(allowedPath(request.resource.data.id)).data.activated == true
+        && getAfter(allowedPath(request.resource.data.id)).data.uid == uid
+        && getAfter(allowedPath(request.resource.data.id)).data.role == request.resource.data.role;
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name']);
+      allow list, delete: if false;
+    }
+
+    // ------------------------------------------------------- classes
+    match /classes/{classId} {
+      allow get: if signedIn()
+        && (resource.data.teacherId == request.auth.uid || isEnrolled(classId));
+      allow list: if signedIn()
+        && resource.data.teacherId == request.auth.uid;
+      allow create: if isTeacher()
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'name', 'semester', 'joinCode', 'teacherId', 'studentCount', 'createdAt'
+        ]);
+      allow update: if signedIn() && resource.data.teacherId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.teacherId == request.auth.uid;
+    }
+
+    // ------------------------------------------------------ join codes
+    match /join_codes/{code} {
+      // The student reads one document by a code they were given. list is
+      // closed, so nobody can pull every code or every class.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isTeacher()
+        && request.resource.data.teacherId == request.auth.uid
+        && getAfter(classPath(request.resource.data.classId)).data.teacherId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'classId', 'className', 'semester', 'teacherId', 'teacherName', 'createdAt'
+        ]);
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------ enrollments
+    match /enrollments/{enrollmentId} {
+      allow get, list: if signedIn()
+        && (resource.data.studentUid == request.auth.uid || isTeacherOf(resource.data.classId));
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && enrollmentId == request.resource.data.classId + '_' + request.auth.uid
+        && exists(classPath(request.resource.data.classId))
+        && request.resource.data.keys().hasOnly([
+          'classId', 'studentUid', 'studentName', 'studentId', 'joinedAt'
+        ]);
+      allow delete: if signedIn() && isTeacherOf(resource.data.classId);
+      allow update: if false;
+    }
+
+    // ------------------------------------------------ attendance sessions
+    match /attendance_sessions/{sessionId} {
+      allow get, list: if signedIn()
+        && resource.data.teacherId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.teacherId == request.auth.uid
+        && isTeacherOf(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly([
+          'classId', 'className', 'teacherId', 'sessionNumber', 'mode',
+          'radiusMeters', 'durationSeconds', 'latitude', 'longitude',
+          'accuracy', 'detectMock', 'status', 'startedAt', 'expiresAt'
+        ])
+        && request.resource.data.mode in ['punchIn', 'quiz']
+        && request.resource.data.status == 'active'
+        && request.resource.data.durationSeconds == 120
+        && request.resource.data.radiusMeters in [25, 50, 100, 200]
+        && request.resource.data.latitude is number
+        && request.resource.data.longitude is number
+        && request.resource.data.accuracy is number
+        && request.resource.data.detectMock is bool
+        && request.resource.data.sessionNumber is string
+        && request.resource.data.startedAt is timestamp
+        && request.resource.data.expiresAt is timestamp;
+      // Nothing edits a session yet.
+      allow update, delete: if false;
+    }
+
+    // --------------------------------------------- public session projection
+    match /class_session_status/{classId} {
+      allow get: if signedIn()
+        && (isTeacherOf(classId) || isEnrolled(classId));
+      allow list: if false;
+      allow create, update: if isTeacherOf(classId);
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------ quizzes
+    match /quizzes/{classId} {
+      allow read: if isTeacherOf(classId);
+      allow write: if isTeacherOf(classId)
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.classId == classId
+        && request.resource.data.questions is list
+        && request.resource.data.questions.size() == 5;
+    }
+
+    // ------------------------------------------------------ quiz questions
+    match /quiz_questions/{questionId} {
+      // The answer key lives here. Teacher only, read and write.
+      allow get, list: if signedIn()
+        && resource.data.teacherId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.index is int
+        && request.resource.data.options is list
+        && request.resource.data.options.size() == 4
+        && request.resource.data.correctIndex is int;
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------- quiz, student copy
+    match /session_quizzes/{sessionId} {
+      allow get: if signedIn()
+        && (isEnrolled(resource.data.classId) || isTeacherOf(resource.data.classId));
+      allow list: if false;
+      allow create: if isTeacherOf(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['sessionId', 'classId', 'questions'])
+        && request.resource.data.questions is list;
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------- attendance records
+    match /attendance_records/{recordId} {
+      allow get, list: if signedIn()
+        && (resource.data.teacherId == request.auth.uid || resource.data.studentUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && recordId == request.resource.data.sessionId + '_' + request.auth.uid
+        && isEnrolled(request.resource.data.classId)
+        && request.resource.data.classId == recordSessionDoc(request.resource.data.sessionId).data.classId
+        && request.resource.data.teacherId == recordSessionDoc(request.resource.data.sessionId).data.teacherId
+        && request.time < recordSessionDoc(request.resource.data.sessionId).data.expiresAt
+        && recordSessionDoc(request.resource.data.sessionId).data.status == 'active'
+        && (recordSessionDoc(request.resource.data.sessionId).data.mode != 'quiz'
+            || (request.resource.data.keys().hasAny(['answers'])
+        && request.resource.data.answers is map
+        && request.resource.data.answers.size() == 5))
+        && !request.resource.data.keys().hasAny(['quizScore', 'quizTotal'])
+        && request.resource.data.keys().hasOnly([
+          'sessionId', 'classId', 'teacherId', 'studentUid', 'studentName',
+          'studentId', 'status', 'distanceMeters', 'latitude', 'longitude',
+          'checkedInAt', 'mockLocation', 'answers'
+        ])
+        && request.resource.data.status in ['present', 'rejected']
+        && request.resource.data.status == recordExpectedStatus(
+             request.resource.data.sessionId,
+             request.resource.data.latitude,
+             request.resource.data.longitude,
+             request.resource.data.mockLocation)
+        && request.resource.data.latitude is number
+        && request.resource.data.longitude is number
+        && request.resource.data.distanceMeters is number
+        && request.resource.data.mockLocation is bool
+        && request.resource.data.checkedInAt == request.time
+        && (!request.resource.data.keys().hasAny(['answers']) || (request.resource.data.answers is map && request.resource.data.answers.size() <= 5));
+      allow update: if signedIn()
+        && resource.data.teacherId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['quizScore', 'quizTotal']);
+      allow delete: if false;
+    }
+  }
+}

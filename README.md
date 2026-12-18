@@ -1,17 +1,19 @@
-# class_track
+# ClassTrack
 
-A new Flutter project.
+Smart attendance and quiz app for university classes. Flutter + Firebase Auth + Cloud Firestore.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+1. flutter pub get
+2. Add your own android/app/google-services.json and lib/firebase_options.dart (flutterfire configure)
+3. flutter run
 
-A few resources to get you started if this is your first Flutter project:
+## Roles
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Teacher: create a class, share the 6-character join code, save a 5-question quiz, start a 2-minute session, watch attendance live, export CSV/PDF.
+- Student: join with the code, punch in inside the radius or answer the quiz, see history.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tests
+
+flutter test
+flutter test --coverage

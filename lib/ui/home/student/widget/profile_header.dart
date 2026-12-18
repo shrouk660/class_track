@@ -5,7 +5,6 @@ import 'package:class_track/model/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Avatar (initials) + name + email + role/ID chips.
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({super.key, required this.user});
 

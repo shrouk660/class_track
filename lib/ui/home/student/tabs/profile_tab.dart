@@ -15,7 +15,6 @@ import '../widget/language_sheet.dart';
 
 class StudentProfileTab extends StatelessWidget {
   const StudentProfileTab({super.key});
-
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<StudentHomeCubit, StudentHomeState>(
@@ -68,7 +67,6 @@ class StudentProfileTab extends StatelessWidget {
       },
     );
   }
-
   Widget _buildContent(
       BuildContext context, UserModel user, bool locationAllowed) {
     return CustomScrollView(
@@ -104,8 +102,13 @@ class StudentProfileTab extends StatelessWidget {
                       ProfileMenuTile(
                         icon: Icons.menu_book_outlined,
                         title: StringsManager.joinAnotherClass,
-                        onTap: () {
-                          // TODO: join class screen
+                        onTap: () async {
+                          final joined = await Navigator.of(context).pushNamed(
+                            RoutesManager.joinClass,
+                          );
+                          if (joined == true && context.mounted) {
+                            context.read<StudentHomeCubit>().loadUser();
+                          }
                         },
                       ),
                       const Divider(),

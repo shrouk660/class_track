@@ -200,6 +200,12 @@ abstract final class StringsManager {
   static String get notNow => 'notNow'.tr();
   static String get openSettings => 'openSettings'.tr();
   static String get errorLocationDenied => 'errorLocationDenied'.tr();
+  static String get closesAt => 'closesAt'.tr();
+  static String get checkedIn => 'checkedIn'.tr();
+  static String get noLiveRecords => 'noLiveRecords'.tr();
+  static String get liveRecordsHint => 'liveRecordsHint'.tr();
+  static String get sessionClosedNote => 'sessionClosedNote'.tr();
+  static String get backToClass => 'backToClass'.tr();
 
   // Active session & attendance result
   static String get attendanceTitle => 'attendanceTitle'.tr();
@@ -302,5 +308,44 @@ abstract final class StringsManager {
   static String get permissionAllowed => 'permissionAllowed'.tr();
   static String get permissionDenied => 'permissionDenied'.tr();
   static String get chooseLanguage => 'chooseLanguage'.tr();
+  static String get questionLabel => 'questionLabel'.tr();
+  static String get optionLabel => 'optionLabel'.tr();
+  static String get ofTotal => 'ofTotal'.tr();
+  static String get quizReady => 'quizReady'.tr();
+  static String get errorQuizMissing => 'errorQuizMissing'.tr();
+  // Session results
+  static String get allFilter => 'allFilter'.tr();
+  static String get noSessionRecords => 'noSessionRecords'.tr();
+  static String get noSessionRecordsHint => 'noSessionRecordsHint'.tr();
 
+  static String resultRejectedNote(String name, String meters) =>
+      'resultRejectedNote'.tr(args: [name, meters]);
+
+  static String resultRejectedNoteScore(
+      String name,
+      String score,
+      String meters,
+      ) =>
+      'resultRejectedNoteScore'.tr(args: [name, score, meters]);
+  static String get noHistorySessions => 'noHistorySessions'.tr();
+  static String get noHistorySessionsHint => 'noHistorySessionsHint'.tr();
+  static String get attendanceRateBasis => 'attendanceRateBasis'.tr();
+  static String get colDate => 'colDate'.tr();
+  static String get exportCsvSub => 'exportCsvSub'.tr();
+  static String get exportPdfSub => 'exportPdfSub'.tr();
+  static String get exportNoSessions => 'exportNoSessions'.tr();
+  static String get exportPdfNeedsFont => 'exportPdfNeedsFont'.tr();
+  static String get mockFlagYes => 'mockFlagYes'.tr();
+  static String get studentIdColumn => 'studentIdColumn'.tr();
+  static String get scanQuizSheet => 'scanQuizSheet'.tr();
+  static String get ocrReading => 'ocrReading'.tr();
+  static String get ocrNoQuestions => 'ocrNoQuestions'.tr();
+  static String get ocrFailed => 'ocrFailed'.tr();
+  static String get ocrReviewNote => 'ocrReviewNote'.tr();
+  static String get scorePending => 'scorePending'.tr();
+  static String get errorLocationTimeout => 'errorLocationTimeout'.tr();
+  static String reasonLowAccuracy(Object accuracy) =>
+      'reasonLowAccuracy'.tr(args: ['$accuracy']);
+  static String get weakSignal => 'weakSignal'.tr();
+  static String get noOpenSession => 'noOpenSession'.tr();
 }
