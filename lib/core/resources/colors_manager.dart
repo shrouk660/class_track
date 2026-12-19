@@ -18,4 +18,9 @@ abstract final class ColorsManager{
   static const Color WarningBG= Color(0xffFEF3C7);
   static const Color white = Colors.white;
   static const Color switchOff = Color(0xffCBD5E1);
+  static const Color teacherBackground = Color(0xffF5F6FA);
+  static const Color teacherNavy = Color(0xff17203F);
+  static const Color mutedLight = Color(0xff94A3B8);
+  static const Color infoChipBg = Color(0xffEEF2FF);
+  static const Color absentBg = Color(0xffF1F5F9);
 }

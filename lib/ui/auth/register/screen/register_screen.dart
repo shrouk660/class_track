@@ -44,7 +44,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     context.read<AuthCubit>().activate(
       name: _name.text.trim(),
       id: _id.text.trim(),
-      email: _email.text.trim(),
+      email: _email.text.trim().toLowerCase(),
       password: _password.text,
     );
   }

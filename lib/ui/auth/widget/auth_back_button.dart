@@ -7,6 +7,7 @@ class AuthBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Padding(
       padding: EdgeInsets.all(8.r),
       child: InkWell(
@@ -18,7 +19,10 @@ class AuthBackButton extends StatelessWidget {
             color: ColorsManager.white,
             border: Border.all(color: ColorsManager.Line),
           ),
-          child: Icon(Icons.chevron_left, size: 22.r),
+          child: Icon(
+            isRtl ? Icons.chevron_right : Icons.chevron_left,
+            size: 22.r,
+          ),
         ),
       ),
     );

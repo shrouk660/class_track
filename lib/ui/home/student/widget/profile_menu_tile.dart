@@ -2,7 +2,6 @@ import 'package:class_track/core/resources/colors_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// One row of the profile menu: icon, title, optional value, chevron.
 class ProfileMenuTile extends StatelessWidget {
   const ProfileMenuTile({
     super.key,

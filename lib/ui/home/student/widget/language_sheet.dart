@@ -3,12 +3,8 @@ import 'package:class_track/core/resources/strings_manager.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-/// Bottom sheet to switch between English and Arabic.
-/// Language names are always written in their own language.
 Future<void> showLanguageSheet(BuildContext context) {
   const languages = [('English', 'en'), ('العربية', 'ar')];
-
   return showModalBottomSheet<void>(
     context: context,
     builder: (sheetContext) {
