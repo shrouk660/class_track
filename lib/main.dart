@@ -1,122 +1,201 @@
+import 'package:class_track/data/repositories/firebase_attendance_repository.dart';
+import 'package:class_track/data/repositories/firebase_auth_repository.dart';
+import 'package:class_track/data/repositories/firebase_class_repository.dart';
+import 'package:class_track/data/repositories/firebase_quiz_repository.dart';
+import 'package:class_track/data/repositories/firebase_session_repository.dart';
+import 'package:class_track/data/repositories/repository_scope.dart';
+import 'package:class_track/model/class_model.dart';
+import 'package:class_track/ui/auth/forget_password/forget_password_screen.dart';
+import 'package:class_track/ui/auth/login/screen/login_screen.dart';
+import 'package:class_track/ui/auth/register/screen/register_screen.dart';
+import 'package:class_track/ui/auth/view_model/auth_cubit.dart';
+import 'package:class_track/ui/class_details/screen/class_details_screen.dart';
+import 'package:class_track/ui/class_details/view_model/class_details_cubit.dart';
+import 'package:class_track/ui/create_class/screen/creat_class_screen.dart';
+import 'package:class_track/ui/create_class/view_model/create_class_cubit.dart';
+import 'package:class_track/ui/home/student/screen/home_student_screen.dart';
+import 'package:class_track/ui/home/student/view_model/student_home_cubit.dart';
+import 'package:class_track/ui/home/teacher/screen/home_teacher_screen.dart';
+import 'package:class_track/ui/home/teacher/tabs/home_tab/view_model/teacher_home_cubit.dart';
+import 'package:class_track/ui/join_class/screen/join_class_screen.dart';
+import 'package:class_track/ui/join_class/view_model/join_class_cubit.dart';
+import 'package:class_track/ui/live_session/screen/live_session_screen.dart';
+import 'package:class_track/ui/live_session/view_model/live_session_cubit.dart';
+import 'package:class_track/ui/quiz_builder/screen/quiz_builder_screen.dart';
+import 'package:class_track/ui/quiz_builder/view_model/quiz_builder_cubit.dart';
+import 'package:class_track/ui/session_results/screen/session_results_screen.dart';
+import 'package:class_track/ui/session_results/view_model/session_results_cubit.dart';
+import 'package:class_track/ui/start_session/screen/start_session_screen.dart';
+import 'package:class_track/ui/start_session/view_model/start_session_cubit.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'core/resources/app_theme.dart';
+import 'core/resources/routes_manager.dart';
+import 'firebase_options.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final prefs = await SharedPreferences.getInstance();
+  final savedRole = prefs.getString('role');
+
+  runApp(
+    EasyLocalization(
+      supportedLocales: const [
+        Locale('en'),
+        Locale('ar'),
+      ],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('en'),
+      child: MyApp(savedRole: savedRole),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.savedRole});
 
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+  final String? savedRole;
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+    final authRepository = FirebaseAuthRepository();
+    final classRepository = FirebaseClassRepository();
+    final sessionRepository = FirebaseSessionRepository();
+    final quizRepository = FirebaseQuizRepository();
+    final attendanceRepository = FirebaseAttendanceRepository();
+
+    return ScreenUtilInit(
+      designSize: const Size(390, 800),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return RepositoryScope(
+          auth: authRepository,
+          classes: classRepository,
+          sessions: sessionRepository,
+          attendance: attendanceRepository,
+          quizzes: quizRepository,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Class Track ',
+            theme: AppTheme.theme,
+            localizationsDelegates: context.localizationDelegates,
+            supportedLocales: context.supportedLocales,
+            locale: context.locale,
+            routes: {
+              RoutesManager.logIn: (context) => BlocProvider(
+                create: (_) => AuthCubit(authRepository),
+                child: const LogInScreen(),
+              ),
+              RoutesManager.register: (context) => BlocProvider(
+                create: (_) => AuthCubit(authRepository),
+                child: const RegisterScreen(),
+              ),
+              RoutesManager.forgotPassword: (context) => BlocProvider(
+                create: (_) => AuthCubit(authRepository),
+                child: const ForgotPasswordScreen(),
+              ),
+              RoutesManager.studentHome: (context) => BlocProvider(
+                create: (_) => StudentHomeCubit(
+                  authRepository,
+                  classRepository,
+                  sessionRepository,
+                )..loadUser(),
+                child: const HomeStudentScreen(),
+              ),
+              RoutesManager.teacherHome: (context) => BlocProvider(
+                create: (_) => TeacherHomeCubit(
+                  authRepository,
+                  classRepository,
+                )..loadHome(),
+                child: const HomeTeacherScreen(),
+              ),
+              RoutesManager.createClass: (context) => BlocProvider(
+                create: (_) => CreateClassCubit(classRepository),
+                child: const CreateClassScreen(),
+              ),
+              RoutesManager.classDetails: (context) {
+                final classModel = ModalRoute.of(context)!.settings.arguments
+                as ClassModel;
+                return BlocProvider(
+                  create: (_) => ClassDetailsCubit(
+                    classModel.id,
+                    classRepository,
+                    sessionRepository,
+                  )..load(),
+                  child: const ClassDetailsScreen(),
+                );
+              },
+              RoutesManager.startSession: (context) {
+                final classModel = ModalRoute.of(context)!.settings.arguments
+                as ClassModel;
+                return BlocProvider(
+                  create: (_) => StartSessionCubit(
+                    classModel,
+                    sessionRepository,
+                  )..init(),
+                  child: const StartSessionScreen(),
+                );
+              },
+              RoutesManager.liveSession: (context) {
+                final args = ModalRoute.of(context)!.settings.arguments
+                as LiveSessionArgs;
+                return BlocProvider(
+                  create: (_) => LiveSessionCubit(
+                    args,
+                    attendanceRepository,
+                    quizRepository,
+                  )..start(),
+                  child: const LiveSessionScreen(),
+                );
+              },
+              RoutesManager.quizBuilder: (context) {
+                final classId =
+                ModalRoute.of(context)!.settings.arguments as String;
+                return BlocProvider(
+                  create: (_) => QuizBuilderCubit(
+                    classId,
+                    quizRepository,
+                  )..load(),
+                  child: const QuizBuilderScreen(),
+                );
+              },
+              RoutesManager.sessionResults: (context) {
+                final args = ModalRoute.of(context)!.settings.arguments
+                as SessionResultsArgs;
+                return BlocProvider(
+                  create: (_) => SessionResultsCubit(
+                    args,
+                    attendanceRepository,
+                    classRepository,
+                  )..load(),
+                  child: const SessionResultsScreen(),
+                );
+              },
+              RoutesManager.joinClass: (context) => BlocProvider(
+                create: (_) => JoinClassCubit(classRepository),
+                child: const JoinClassScreen(),
+              ),
+
+
+            },
+            initialRoute: FirebaseAuth.instance.currentUser == null
+                ? RoutesManager.logIn
+                : savedRole == 'teacher'
+                    ? RoutesManager.teacherHome
+                    : savedRole == 'student'
+                        ? RoutesManager.studentHome
+                        : RoutesManager.logIn,
+          ),
+        );
+      },
     );
   }
 }
