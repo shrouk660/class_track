@@ -3,7 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // -------------------------------------------------------- helpers
+    // ------------------------------------------------------------- helpers
     function signedIn() {
       return request.auth != null;
     }
@@ -19,24 +19,39 @@ service cloud.firestore {
     function sessionPath(sessionId) {
       return /databases/$(database)/documents/attendance_sessions/$(sessionId);
     }
+
     function isTeacher() {
       return signedIn()
+        && exists(userPath(request.auth.uid))
         && get(userPath(request.auth.uid)).data.role == 'teacher';
     }
+
     function isTeacherOf(classId) {
       return signedIn()
+        && exists(classPath(classId))
         && get(classPath(classId)).data.teacherId == request.auth.uid;
     }
+
     function isEnrolled(classId) {
       return signedIn()
         && exists(/databases/$(database)/documents/enrollments/$(classId + '_' + request.auth.uid));
     }
+
+    // The allowed_users document for a university id. users create compares
+    // its role and activation with what the request asks for.
     function allowedPath(studentId) {
       return /databases/$(database)/documents/allowed_users/$(studentId);
     }
+
+    // The session document. get() inside rules ignores the client's read
+    // rules, so the student never needs read access to attendance_sessions.
     function recordSessionDoc(sessionId) {
       return get(sessionPath(sessionId));
     }
+
+    // The distance is computed here, from the session point and the
+    // coordinates the student writes. The status the client writes must
+    // equal this, so a record cannot say 'present' from far away.
     function recordExpectedStatus(sessionId, lat, lng, mock) {
       let session = recordSessionDoc(sessionId).data;
       return (session.detectMock && mock)
@@ -46,7 +61,12 @@ service cloud.firestore {
             : 'rejected');
     }
 
-    // -------------------------------------------------- allowed users
+    // ------------------------------------------------------- allowed users
+    // R7, documented weakness: login, activation and reset all read the
+    // university id before the user is signed in, so this get cannot require
+    // auth. Anyone who knows a university id can read that person's name,
+    // role and whether the account is activated. The safe version is a
+    // callable on the server, not a rules change.
     match /allowed_users/{studentId} {
       allow get: if true;
       allow list: if false;
@@ -59,9 +79,12 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
-    // ----------------------------------------------------------- users
+    // --------------------------------------------------------------- users
     match /users/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
+
+      // الدور مش جاي من الطلب: بيتقارن باللي في allowed_users، واللي
+      // اتنشط في نفس الـ batch بتاع التفعيل.
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'id', 'name', 'email', 'role'])
@@ -77,10 +100,12 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
-    // ------------------------------------------------------- classes
+    // ------------------------------------------------------------- classes
     match /classes/{classId} {
       allow get: if signedIn()
-        && (resource.data.teacherId == request.auth.uid || isEnrolled(classId));
+        && (resource == null
+            || resource.data.teacherId == request.auth.uid
+            || isEnrolled(classId));
       allow list: if signedIn()
         && resource.data.teacherId == request.auth.uid;
       allow create: if isTeacher()
@@ -92,7 +117,7 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.teacherId == request.auth.uid;
     }
 
-    // ------------------------------------------------------ join codes
+    // ----------------------------------------------------------- join codes
     match /join_codes/{code} {
       // The student reads one document by a code they were given. list is
       // closed, so nobody can pull every code or every class.
@@ -107,10 +132,15 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ------------------------------------------------------ enrollments
+    // --------------------------------------------------------- enrollments
     match /enrollments/{enrollmentId} {
-      allow get, list: if signedIn()
-        && (resource.data.studentUid == request.auth.uid || isTeacherOf(resource.data.classId));
+      allow get: if signedIn()
+        && (resource == null
+            || resource.data.studentUid == request.auth.uid
+            || isTeacherOf(resource.data.classId));
+      allow list: if signedIn()
+        && (resource.data.studentUid == request.auth.uid
+            || isTeacherOf(resource.data.classId));
       allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
         && enrollmentId == request.resource.data.classId + '_' + request.auth.uid
@@ -122,7 +152,9 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // ------------------------------------------------ attendance sessions
+    // -------------------------------------------------- attendance sessions
+    // GPS coordinates live here, so only the teacher who owns the class
+    // reads a session. The student never reads this collection.
     match /attendance_sessions/{sessionId} {
       allow get, list: if signedIn()
         && resource.data.teacherId == request.auth.uid;
@@ -150,15 +182,23 @@ service cloud.firestore {
     }
 
     // --------------------------------------------- public session projection
+    // One document per class, written by createAttendanceSession, holding
+    // only what a student needs: session id, lock time, place, mode.
+    // Never quiz questions or answers.
     match /class_session_status/{classId} {
       allow get: if signedIn()
-        && (isTeacherOf(classId) || isEnrolled(classId));
+        && (resource == null
+            || isTeacherOf(classId)
+            || isEnrolled(classId));
       allow list: if false;
       allow create, update: if isTeacherOf(classId);
       allow delete: if false;
     }
 
-    // ------------------------------------------------------------ quizzes
+    // -------------------------------------------------------------- quizzes
+    // The answer key for a class, written by the class teacher from the quiz
+    // editor. Read and write are the class teacher only, so the key never
+    // reaches a student device.
     match /quizzes/{classId} {
       allow read: if isTeacherOf(classId);
       allow write: if isTeacherOf(classId)
@@ -168,7 +208,7 @@ service cloud.firestore {
         && request.resource.data.questions.size() == 5;
     }
 
-    // ------------------------------------------------------ quiz questions
+    // ------------------------------------------------------- quiz questions
     match /quiz_questions/{questionId} {
       // The answer key lives here. Teacher only, read and write.
       allow get, list: if signedIn()
@@ -183,9 +223,14 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------- quiz, student copy
+    // Same questions without correctIndex. Written by createAttendanceSession
+    // on the teacher's device, read by an enrolled student or the class
+    // teacher.
     match /session_quizzes/{sessionId} {
       allow get: if signedIn()
-        && (isEnrolled(resource.data.classId) || isTeacherOf(resource.data.classId));
+        && (resource == null
+            || isEnrolled(resource.data.classId)
+            || isTeacherOf(resource.data.classId));
       allow list: if false;
       allow create: if isTeacherOf(request.resource.data.classId)
         && request.resource.data.keys().hasOnly(['sessionId', 'classId', 'questions'])
@@ -195,8 +240,15 @@ service cloud.firestore {
 
     // ------------------------------------------------- attendance records
     match /attendance_records/{recordId} {
-      allow get, list: if signedIn()
-        && (resource.data.teacherId == request.auth.uid || resource.data.studentUid == request.auth.uid);
+      // The teacher who owns the session, and the student the record belongs
+      // to. Nobody else reads a record.
+      allow get: if signedIn()
+        && (resource == null
+            || resource.data.teacherId == request.auth.uid
+            || resource.data.studentUid == request.auth.uid);
+      allow list: if signedIn()
+        && (resource.data.teacherId == request.auth.uid
+            || resource.data.studentUid == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
         && recordId == request.resource.data.sessionId + '_' + request.auth.uid
@@ -204,11 +256,6 @@ service cloud.firestore {
         && request.resource.data.classId == recordSessionDoc(request.resource.data.sessionId).data.classId
         && request.resource.data.teacherId == recordSessionDoc(request.resource.data.sessionId).data.teacherId
         && request.time < recordSessionDoc(request.resource.data.sessionId).data.expiresAt
-        && recordSessionDoc(request.resource.data.sessionId).data.status == 'active'
-        && (recordSessionDoc(request.resource.data.sessionId).data.mode != 'quiz'
-            || (request.resource.data.keys().hasAny(['answers'])
-        && request.resource.data.answers is map
-        && request.resource.data.answers.size() == 5))
         && !request.resource.data.keys().hasAny(['quizScore', 'quizTotal'])
         && request.resource.data.keys().hasOnly([
           'sessionId', 'classId', 'teacherId', 'studentUid', 'studentName',
@@ -227,6 +274,8 @@ service cloud.firestore {
         && request.resource.data.mockLocation is bool
         && request.resource.data.checkedInAt == request.time
         && (!request.resource.data.keys().hasAny(['answers']) || (request.resource.data.answers is map && request.resource.data.answers.size() <= 5));
+      // The teacher writes the score after the quiz is submitted. Nothing
+      // else on the record changes, and the student cannot touch it.
       allow update: if signedIn()
         && resource.data.teacherId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()

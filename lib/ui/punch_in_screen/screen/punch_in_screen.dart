@@ -1,11 +1,10 @@
 import 'package:class_track/core/resources/colors_manager.dart';
 import 'package:class_track/core/resources/strings_manager.dart';
-import 'package:class_track/data/repositories/firebase_attendance_repository.dart';
 import 'package:class_track/model/session_status_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/di/repository_scope.dart';
+import '../../../data/repositories/repository_scope.dart';
 import '../view_model/punch_in_cubit.dart';
 import '../view_model/punch_in_state.dart';
 import '../widget/location_permission_view.dart';

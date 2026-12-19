@@ -102,7 +102,7 @@ class _Bar extends StatelessWidget {
   final String label;
   final int percent;
   final bool isWeak;
-  static const double _barArea = 72;
+  static const double _barArea = 64;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +118,7 @@ class _Bar extends StatelessWidget {
             borderRadius: BorderRadius.circular(6.r),
           ),
         ),
-        SizedBox(height: 8.h),
+        SizedBox(height: 6.h),
         Text(
           label,
           style: TextStyle(

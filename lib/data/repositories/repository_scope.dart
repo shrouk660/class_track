@@ -23,12 +23,11 @@ class RepositoryScope extends InheritedWidget {
   final SessionRepository sessions;
   final QuizRepository quizzes;
   final AttendanceRepository attendance;
-
   static RepositoryScope of(BuildContext context) {
-    final scope =
-    context.dependOnInheritedWidgetOfExactType<RepositoryScope>();
-    assert(scope != null, 'RepositoryScope مش موجود فوق الشجرة');
-    return scope!;
+    final element =
+    context.getElementForInheritedWidgetOfExactType<RepositoryScope>();
+    assert(element != null, 'RepositoryScope مش موجود فوق الشجرة');
+    return element!.widget as RepositoryScope;
   }
 
   @override

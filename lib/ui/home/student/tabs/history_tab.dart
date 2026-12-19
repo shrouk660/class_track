@@ -1,15 +1,12 @@
 import 'package:class_track/core/resources/colors_manager.dart';
 import 'package:class_track/core/resources/strings_manager.dart';
-import 'package:class_track/data/repositories/firebase_attendance_repository.dart';
-import 'package:class_track/data/repositories/firebase_class_repository.dart';
 import 'package:class_track/model/student_attendance_model.dart';
 import 'package:class_track/ui/home/student/view_model/student_history_cubit.dart';
 import 'package:class_track/ui/home/student/view_model/student_history_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../core/di/repository_scope.dart';
+import '../../../../data/repositories/repository_scope.dart';
 
 class StudentHistoryTab extends StatelessWidget {
   const StudentHistoryTab({super.key});
