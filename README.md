@@ -17,4 +17,5 @@ Smart attendance and quiz app for university classes. Flutter + Firebase Auth + 
 
 flutter test
 flutter test --coverage
+
 https://drive.google.com/file/d/1dDpEreikuO55QRxaGrs6TIu9dsdWIecv/view?usp=drivesdk
